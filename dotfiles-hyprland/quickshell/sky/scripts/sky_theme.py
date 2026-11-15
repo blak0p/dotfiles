@@ -17,7 +17,8 @@ Outputs (in --out-dir, default ~/.local/state/sky):
 plus ~/.config/btop/themes/sky.theme, the `[Colors:*]` groups of
 ~/.config/kdeglobals and the scheme file ~/.local/share/color-schemes/Sky.colors
 (KDE Frameworks apps such as Dolphin read them; without the file they fall back
-to light Breeze). Kitty and Hyprland are reloaded.
+to light Breeze), and ~/.config/hyprfm/themes/sky.toml (HyprFM reloads it live).
+Kitty and Hyprland are reloaded.
 
 Usage:
   sky_theme.py [WALLPAPER] [--out-dir DIR] [--no-reload]
@@ -56,6 +57,7 @@ SCHEMES = {"scheme-tonal-spot", "scheme-vibrant", "scheme-expressive", "scheme-f
 KDEGLOBALS = CONFIG_HOME / "kdeglobals"
 DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
 KDE_SCHEME = DATA_HOME / "color-schemes/Sky.colors"
+HYPRFM_THEME = CONFIG_HOME / "hyprfm/themes/sky.toml"
 
 VIDEO_EXT = {".mp4", ".mkv", ".webm", ".mov", ".avi"}
 ANIMATED_EXT = {".gif", ".webp"}
@@ -262,6 +264,20 @@ def render_qt6ct(p: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_hyprfm(p: dict) -> str:
+    """HyprFM TOML theme; HyprFM watches the file and reloads it live."""
+    colors = {
+        "base": p["surface"], "mantle": p["widget"], "crust": p["surface"],
+        "surface": p["surface2"], "overlay": p["outlineVariant"],
+        "text": p["on"], "subtext": p["muted"], "muted": p["outline"],
+        "accent": p["accent"], "success": p["ansi"][2], "warning": p["ansi"][3],
+        "error": p["ansi"][1],
+    }
+    lines = ["[colors]"] + [f'{k} = "{v}"' for k, v in colors.items()]
+    lines += ["", "[terminal]", "palette = [" + ", ".join(f'"{c}"' for c in p["ansi"]) + "]"]
+    return "\n".join(lines) + "\n"
+
+
 def _rgb(color: str) -> str:
     c = _h(color)
     return ",".join(str(int(c[i:i + 2], 16)) for i in (0, 2, 4))
@@ -416,7 +432,8 @@ def _run_quiet(argv: list[str]) -> None:
 
 def apply(palette: dict, out_dir: Path = DEFAULT_OUT_DIR, btop_theme: Path = BTOP_THEME,
           starship_base: Path = STARSHIP_BASE, kdeglobals: Path = KDEGLOBALS,
-          kde_scheme: Path = KDE_SCHEME, run=_run_quiet) -> None:
+          kde_scheme: Path = KDE_SCHEME, hyprfm_theme: Path = HYPRFM_THEME,
+          run=_run_quiet) -> None:
     """Write every target, then ask the running programs to reload."""
     write_atomic(out_dir / "kitty.conf", render_kitty(palette))
     write_atomic(out_dir / "hyprland.lua", render_hyprland(palette))
@@ -431,6 +448,7 @@ def apply(palette: dict, out_dir: Path = DEFAULT_OUT_DIR, btop_theme: Path = BTO
         kde_base = ""
     write_atomic(kdeglobals, render_kdeglobals(kde_base, palette))
     write_atomic(kde_scheme, render_kde_scheme(palette))
+    write_atomic(hyprfm_theme, render_hyprfm(palette))
     if starship_base.is_file():
         write_atomic(out_dir / "starship.toml", render_starship(starship_base.read_text(), palette))
     # colors.json last: the sky shell and nvim watch it.

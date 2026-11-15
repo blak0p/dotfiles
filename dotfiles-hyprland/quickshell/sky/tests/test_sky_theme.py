@@ -141,6 +141,18 @@ class Renderers(unittest.TestCase):
         self.assertIn('theme[hi_fg]="#ffb59a"', out)
         self.assertIn('theme[main_bg]=""', out)
 
+    def test_hyprfm_theme_maps_palette_to_toml_colors(self):
+        import tomllib
+        out = tomllib.loads(sky_theme.render_hyprfm(self.p))
+        self.assertEqual(sorted(out["colors"]),
+                         ["accent", "base", "crust", "error", "mantle", "muted", "overlay",
+                          "subtext", "success", "surface", "text", "warning"])
+        self.assertEqual(out["colors"]["accent"], self.p["accent"])
+        self.assertEqual(out["colors"]["base"], self.p["surface"])
+        self.assertEqual(out["colors"]["text"], self.p["on"])
+        self.assertEqual(out["colors"]["error"], self.p["ansi"][1])
+        self.assertEqual(out["terminal"]["palette"], self.p["ansi"])
+
     def test_qt6ct_scheme_maps_qt_palette_roles(self):
         out = sky_theme.render_qt6ct(self.p)
         self.assertTrue(out.startswith("[ColorScheme]\n"))
@@ -296,8 +308,10 @@ class Apply(unittest.TestCase):
         kdeglobals = Path(tempfile.mkdtemp()) / "kdeglobals"
         kdeglobals.write_text(KDEGLOBALS_BASE)
         scheme = Path(tempfile.mkdtemp()) / "color-schemes" / "Sky.colors"
+        hyprfm = Path(tempfile.mkdtemp()) / "hyprfm" / "themes" / "sky.toml"
         sky_theme.apply(p, out, btop_theme=btop, starship_base=base, kdeglobals=kdeglobals,
-                        kde_scheme=scheme, run=ran.append)
+                        kde_scheme=scheme, hyprfm_theme=hyprfm, run=ran.append)
+        self.assertIn('accent = "#ffb59a"', hyprfm.read_text())
         self.assertIn("Name=Sky", scheme.read_text())
         self.assertIn("[Colors:View]", scheme.read_text())
         self.assertEqual(sorted(os.listdir(out)),
@@ -315,7 +329,7 @@ class Apply(unittest.TestCase):
         p = sky_theme.build_palette(matugen_dump(**WALL))
         sky_theme.apply(p, out, btop_theme=out / "b.theme", starship_base=out / "none.toml",
                         kdeglobals=out / "kdeglobals", kde_scheme=out / "Sky.colors",
-                        run=lambda _a: None)
+                        hyprfm_theme=out / "hyprfm.toml", run=lambda _a: None)
         self.assertNotIn("starship.toml", os.listdir(out))
 
 

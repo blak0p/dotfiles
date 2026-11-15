@@ -53,7 +53,9 @@ libsecret
 libnotify
 geoclue
 gvfs
-nautilus
+# File manager (AUR). If its zig build of the built-in terminal fails, build it by hand:
+# paru -G hyprfm-git, drop zig from makedepends, add -DHYPRFM_TERMINAL=OFF, makepkg -si.
+hyprfm-git
 file-roller
 mpv
 baobab

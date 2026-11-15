@@ -9,7 +9,7 @@ return {
     terminal                   = "kitty",
     browser                    = "zen-browser",
     editor                     = "nvim",
-    fileExplorer               = "nautilus",
+    fileExplorer               = "hyprfm",
     audioSettings              = "pavucontrol",
 
     -- Touchpad

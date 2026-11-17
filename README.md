@@ -21,13 +21,13 @@
 ## 🎬 Visual Showcase
 
 > [!TIP]
-> Place your preview videos or animated GIFs inside `assets/demo.mp4` or `assets/demo.gif` to embed them directly.
+> The full demo video lives in `dotfiles-hyprland/assets/hyprland-demo.mp4`.
 
-![Desktop Showcase Demo](assets/hyprland-preview.png)
+![Desktop Showcase Demo](dotfiles-hyprland/assets/hyprland-preview.png)
 
 | Desktop & Dynamic Island | Fish & Modern CLI Stack | Neovim IDE |
 | :---: | :---: | :---: |
-| <img src="assets/hyprland-preview.png" width="300px" alt="Hyprland" onerror="this.style.display='none'"/> | <img src="assets/shell-preview.png" width="300px" alt="Shell" onerror="this.style.display='none'"/> | <img src="assets/nvim-preview.png" width="300px" alt="Neovim" onerror="this.style.display='none'"/> |
+| <img src="dotfiles-hyprland/assets/hyprland-preview.png" width="300px" alt="Hyprland" onerror="this.style.display='none'"/> | <img src="assets/shell-preview.png" width="300px" alt="Shell" onerror="this.style.display='none'"/> | <img src="assets/nvim-preview.png" width="300px" alt="Neovim" onerror="this.style.display='none'"/> |
 | *Quickshell bar, Dynamic Island & Tiling* | *Kitty, Starship, Atuin & Carapace* | *LazyVim, Snacks Term & Floating UI* |
 
 ---

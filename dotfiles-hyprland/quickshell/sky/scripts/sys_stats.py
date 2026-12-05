@@ -87,28 +87,34 @@ def memory(meminfo_text):
 # ---- GPU (amdgpu) ----
 
 def gpu(drm_root=DRM):
+    # Prefer the discrete GPU (largest VRAM) over an integrated one.
+    candidates = []
     for card in sorted(Path(drm_root).glob("card*")):
         dev = card / "device"
-        busy = read_num(dev / "gpu_busy_percent")
-        if busy is None:
+        if read_num(dev / "gpu_busy_percent") is None:
             continue
-        hw = next(iter(sorted((dev / "hwmon").glob("hwmon*"))), None)
-        watts = None
-        if hw is not None:
-            watts = read_num(hw / "power1_average", 1e6)
-            if watts is None:
-                watts = read_num(hw / "power1_input", 1e6)
-        vram_used = read_num(dev / "mem_info_vram_used")
         vram_total = read_num(dev / "mem_info_vram_total")
-        temp = read_num(hw / "temp1_input", 1000) if hw is not None else None
-        return {
-            "percent": busy,
-            "vramUsed": int(vram_used) if vram_used is not None else None,
-            "vramTotal": int(vram_total) if vram_total is not None else None,
-            "temp": round(temp, 1) if temp is not None else None,
-            "watts": round(watts, 1) if watts is not None else None,
-        }
-    return None
+        candidates.append((vram_total or 0, dev))
+    if not candidates:
+        return None
+    dev = max(candidates, key=lambda c: c[0])[1]
+    busy = read_num(dev / "gpu_busy_percent")
+    hw = next(iter(sorted((dev / "hwmon").glob("hwmon*"))), None)
+    watts = None
+    if hw is not None:
+        watts = read_num(hw / "power1_average", 1e6)
+        if watts is None:
+            watts = read_num(hw / "power1_input", 1e6)
+    vram_used = read_num(dev / "mem_info_vram_used")
+    vram_total = read_num(dev / "mem_info_vram_total")
+    temp = read_num(hw / "temp1_input", 1000) if hw is not None else None
+    return {
+        "percent": busy,
+        "vramUsed": int(vram_used) if vram_used is not None else None,
+        "vramTotal": int(vram_total) if vram_total is not None else None,
+        "temp": round(temp, 1) if temp is not None else None,
+        "watts": round(watts, 1) if watts is not None else None,
+    }
 
 
 # ---- Disks ----

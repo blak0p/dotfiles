@@ -89,6 +89,18 @@ class Gpu(unittest.TestCase):
                 "percent": 7.0, "vramUsed": None, "vramTotal": None, "temp": None, "watts": None,
             })
 
+    def test_prefers_discrete_gpu_over_integrated(self):
+        with tempfile.TemporaryDirectory() as d:
+            write(d, "card0/device/gpu_busy_percent", "9\n")
+            write(d, "card0/device/mem_info_vram_used", str(512 * 1024**2) + "\n")
+            write(d, "card0/device/mem_info_vram_total", str(512 * 1024**2) + "\n")
+            write(d, "card0/device/hwmon/hwmon1/temp1_input", "45000\n")
+            self.amd(d)
+            result = sys_stats.gpu(d)
+            self.assertEqual(result["percent"], 41.0)
+            self.assertEqual(result["vramTotal"], 16 * 1024**3)
+            self.assertEqual(result["temp"], 62.0)
+
     def test_no_amd_gpu_is_none(self):
         with tempfile.TemporaryDirectory() as d:
             write(d, "card0/device/vendor", "0x10de\n")

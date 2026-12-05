@@ -1,0 +1,10 @@
+[Unit]
+Description=Monthly NSWTL .torrent cleanup (runs at startup if missed)
+
+[Timer]
+OnCalendar=monthly
+Persistent=true
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target

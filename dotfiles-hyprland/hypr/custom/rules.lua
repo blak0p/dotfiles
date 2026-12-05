@@ -9,3 +9,7 @@ hl.window_rule({match = {class = "^(vesktop)$"}, opacity = "0.94 0.94"})
 hl.window_rule({match = {class = "^(org\\.gnome\\.Nautilus)$"}, opacity = "0.94 0.88"})
 hl.window_rule({match = {class = "^(virt-manager)$"}, opacity = "1.0 1.0"})
 hl.window_rule({name = "virt-manager", match = {class = "^(virt-manager)$"}, float = true, center = true, size = {1100, 750}})
+
+-- Rockstar Games Launcher (Wine/XWayland): its windows open off-screen (negative or out-of-monitor x),
+-- so float and center them. Matches the launcher and its sign-in window, not the game itself.
+hl.window_rule({name = "rockstar-launcher", match = {class = "^(steam_proton)$", title = "^(Rockstar Games).*$"}, float = true, center = true})

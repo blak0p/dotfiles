@@ -1,7 +1,7 @@
 [Unit]
-Description=Auto launcher — Abre Heronite al enchufar un mando por cable
+Description=Auto launcher — Abre Heronite al conectar un mando permitido (cable o Bluetooth)
 After=graphical-session.target
-PartOf=graphical-session.target
+BindsTo=graphical-session.target
 
 [Service]
 Type=simple
@@ -10,4 +10,4 @@ Restart=on-failure
 RestartSec=5
 
 [Install]
-WantedBy=graphical-session.target
+WantedBy=default.target

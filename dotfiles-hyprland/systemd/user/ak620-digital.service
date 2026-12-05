@@ -1,10 +1,8 @@
 [Unit]
 Description=Controlador Pantalla DeepCool AK620 Digital
-After=network.target
 
 [Service]
-Environment=PYTHONPATH=%h/.local/lib/python3.14/site-packages
-ExecStart=%h/.local/bin/deepcool-ak-series-digital.py
+ExecStart=%h/.local/bin/akctl daemon
 Restart=always
 RestartSec=5
 

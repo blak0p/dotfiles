@@ -182,3 +182,4 @@ fish_add_path $HOME/bin
 
 # Added by Antigravity CLI installer
 set -gx PATH "/home/alejandro/.local/bin" $PATH
+fish_add_path $HOME/.rokit/bin

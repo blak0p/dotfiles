@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Polkit
 import qs
@@ -13,11 +14,24 @@ Scope {
 
     PolkitAgent { id: agent }
 
+    // Acción a mostrar: la escribe polkit-wrapper justo antes de pkexec.
+    // Si está vacía, se usa el mensaje nativo de polkit (genérico).
+    FileView {
+        id: actionFile
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/sky-polkit-action"
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
     readonly property var flow: agent.flow
     readonly property bool shown: agent.isActive && flow !== null && !flow.isCompleted
 
     // Never carry a typed password over to another request.
-    onShownChanged: if (!shown) pass.text = ""
+    // Re-lee la acción cada vez que se abre el diálogo.
+    onShownChanged: {
+        if (shown) actionFile.reload();
+        else pass.text = "";
+    }
 
     function submit() {
         if (!flow || !flow.isResponseRequired || pass.text === "") return;
@@ -123,7 +137,10 @@ Scope {
 
                 Text {
                     width: parent.width
-                    text: root.flow ? root.flow.message : ""
+                    text: root.flow
+                        ? ((actionFile.text() || "").trim() || root.flow.message
+                           || "Authentication is required to run a program as another user")
+                        : ""
                     wrapMode: Text.Wrap
                     color: Theme.fg
                     font.pixelSize: 13

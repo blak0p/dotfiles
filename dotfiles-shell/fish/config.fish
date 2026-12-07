@@ -1,8 +1,3 @@
-# Detectar si estamos en el dev container (distrobox) y setear BUNKER
-if test -n "$DISTROBOX_HOST_HOME"
-    set -gx BUNKER 1
-end
-
 if status is-interactive
     # Commands to run in interactive sessions can go here
     # Install Fisher if not installed
@@ -145,20 +140,10 @@ set -g fish_pager_color_prefix $cyan
 set -g fish_pager_color_completion $foreground
 set -g fish_pager_color_description $comment
 
-# Carga de configuraciones específicas según el dominio (Host vs Bunker)
-if set -q BUNKER
-    # Dev container: cargar todo lo que esté en config/fish/dev/
-    for f in $HOME/.config/fish/dev/*.fish
-        if test -f $f
-            source $f
-        end
-    end
-else
-    # Host: cargar todo lo que esté en config/fish/host/
-    for f in $HOME/.config/fish/host/*.fish
-        if test -f $f
-            source $f
-        end
+# Carga de configuraciones específicas del host
+for f in $HOME/.config/fish/host/*.fish
+    if test -f $f
+        source $f
     end
 end
 
@@ -168,11 +153,7 @@ if test -f ~/.config/fish.custom; source ~/.config/fish.custom; end
 clear
 
 # pnpm
-if set -q BUNKER
-  set -gx PNPM_HOME "$HOME/dev/.container/.local/share/pnpm"
-else
-  set -gx PNPM_HOME "$HOME/.local/share/pnpm"
-end
+set -gx PNPM_HOME "$HOME/.local/share/pnpm"
 if not string match -q -- "$PNPM_HOME/bin" $PATH
   set -gx PATH "$PNPM_HOME/bin" $PATH
 end

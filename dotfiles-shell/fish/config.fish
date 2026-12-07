@@ -97,12 +97,6 @@ set -gx EDITOR nvim
 set -gx VISUAL nvim
 
 ## alias
-if test (uname) = Darwin
-    alias ls='ls --color=auto'
-else
-    alias ls='ls --color=auto'
-end
-
 alias fzfbat='fzf --preview="bat --theme=gruvbox-dark --color=always {}"'
 alias fzfnvim='nvim (fzf --preview="bat --theme=gruvbox-dark --color=always {}")'
 

@@ -2,7 +2,3 @@
 fish/fish_variables
 fish/fish_plugins
 .atl/
-
-# Private overlay targets (deployed from dotfiles-bunker)
-fish/functions/vc-*.fish
-fish/conf.d/private-paths.fish
